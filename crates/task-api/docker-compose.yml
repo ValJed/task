@@ -1,0 +1,11 @@
+services:
+  api:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - DATABASE_URL
+      - API_KEY    
+    volumes:
+      - ./data:/data

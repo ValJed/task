@@ -1,0 +1,20 @@
+[package]
+name = "task-tui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Ratatui terminal UI for task."
+
+[[bin]]
+name = "task-tui"
+path = "src/main.rs"
+
+[dependencies]
+task-domain = { path = "../task-domain" }
+task-storage = { path = "../task-storage" }
+task-api-client = { path = "../task-api-client" }
+tokio = { version = "1", features = ["full"] }
+ratatui = "0.29"
+crossterm = "0.28"

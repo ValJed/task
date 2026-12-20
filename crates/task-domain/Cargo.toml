@@ -1,0 +1,13 @@
+[package]
+name = "task-domain"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Shared domain types and service traits for task."
+
+[dependencies]
+chrono = { workspace = true }
+serde = { workspace = true }
+thiserror = "1"

@@ -1,0 +1,15 @@
+[package]
+name = "task-api-client"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Async HTTP client for the task REST API."
+
+[dependencies]
+task-domain = { path = "../task-domain" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { version = "0.12.4", features = ["json"] }
+thiserror = "1"
