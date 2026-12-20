@@ -1,12 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/task",
-    "crates/task-domain",
-    "crates/task-storage",
-    "crates/task-api-client",
-    "crates/task-tui",
-    "crates/task-api",
+  "crates/task-domain",
+  "crates/task-api-client",
+  "crates/task-tui",
+  "crates/task-api",
 ]
 
 [workspace.package]
@@ -17,16 +15,11 @@ license = "MIT"
 repository = "https://github.com/vjeudy/task"
 
 [workspace.dependencies]
-chrono = "0.4.23"
-serde = { version = "1.0.152", features = ["derive"] }
-serde_json = "1.0.93"
-comfy-table = "6.1.4"
-ssh2 = "0.9.4"
-confy = "0.5.1"
-terminal_size = "0.3.0"
-clap = { version = "4.4.8", features = ["derive"] }
-clap_complete = "4.4.4"
-reqwest = { version = "0.12.4", features = ["json", "blocking"] }
+chrono = "0.4.46"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+confy = "2.0.0"
+reqwest = { version = "0.13.5", features = ["json", "blocking"] }
 
 [profile.release]
 lto = true

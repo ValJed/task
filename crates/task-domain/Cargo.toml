@@ -5,9 +5,9 @@ edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Shared domain types and service traits for task."
+description = "Shared domain types for task."
 
 [dependencies]
 chrono = { workspace = true }
 serde = { workspace = true }
-thiserror = "1"
+serde_json = { workspace = true }

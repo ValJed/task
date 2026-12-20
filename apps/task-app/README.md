@@ -1,8 +1,21 @@
 # task-app
 
-Cross-platform GUI app for task.
+React Native (Expo) mobile app for task.
 
-Preferred stack: **Tauri** + React/TypeScript + Vite.
-React Native remains a fallback option if Tauri mobile does not fit.
+## Stack
 
-This directory will be initialized once the API and shared crates are in place.
+- Expo ~51
+- React Native 0.74
+- React Query for API state
+
+## Development
+
+```bash
+npm install
+npm run start        # Metro bundler
+npm run android      # Android
+npm run ios          # iOS
+npm run web          # Web
+```
+
+The app talks to the `task-api` REST API.

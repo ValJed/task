@@ -1,10 +1,8 @@
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, Table};
-use ssh2::{Session, Sftp};
 use std::fs::{create_dir_all, File};
 use std::io::{BufReader, Write};
-use std::net::TcpStream;
 use std::path::Path;
 
 use crate::structs::{Config, Context};
@@ -105,77 +103,6 @@ pub fn get_or_create_data_file(
         serde_json::from_reader(reader).expect("Error when extracting data from file");
 
     Ok(contexts)
-}
-
-pub fn get_or_create_data_file_ssh(
-    config: &Config,
-    create_file: bool,
-) -> Result<Vec<Context>, String> {
-    let sftp_res = get_sftp(&config);
-    if sftp_res.is_err() {
-        return Err(String::from("Error when getting SFTP connection"));
-    };
-
-    let sftp = sftp_res.unwrap();
-    let path_str = get_remote_path(&config);
-    let path = Path::new(&path_str);
-    let file_res = sftp.open(path);
-
-    match file_res {
-        Ok(file) => {
-            let reader = BufReader::new(file);
-            let contexts: Vec<Context> =
-                serde_json::from_reader(reader).expect("Error when extracting data from file");
-
-            Ok(contexts)
-        }
-        Err(_) => {
-            let ip = &config.ssh_ip;
-            if !create_file {
-                return Err(format!("No file found on remote server: {ip}:{path_str}"));
-            }
-
-            let mut file = sftp.create(path).expect("Error when creating file");
-            file.write("[]".as_bytes())
-                .expect("Error when writing to file");
-
-            file.close().unwrap();
-
-            Ok(vec![])
-        }
-    }
-}
-
-pub fn get_sftp(config: &Config) -> Result<Sftp, ()> {
-    // Connect to the local SSH server
-    let tcp = TcpStream::connect(&config.ssh_ip).expect("TCP connection failed");
-    let mut sess = Session::new().expect("Error while creating TCP Session");
-
-    sess.set_tcp_stream(tcp);
-    sess.handshake().expect("Error with the TCP connection");
-
-    // Try to authenticate with the first identity in the agent.
-    sess.userauth_agent(&config.ssh_username)
-        .expect("Error when setting user agent, you might need to add ssh key to ssh-agent");
-    if !sess.authenticated() {
-        println!("Authentication failed");
-        return Err(());
-    }
-
-    let sftp = sess.sftp().expect("Sftp subsystem initialization failed");
-
-    Ok(sftp)
-}
-
-pub fn get_remote_path(config: &Config) -> String {
-    let sep = if config.ssh_file_path.is_empty() {
-        ""
-    } else {
-        "/"
-    };
-    let file_path = format!("{}{sep}tasks.json", config.ssh_file_path);
-
-    file_path
 }
 
 fn break_line(line: String, max_line_length: &usize) -> String {

@@ -1,5 +1,8 @@
-//! Shared domain types and service traits for the task ecosystem.
+//! Shared domain types for the task ecosystem.
 
-pub mod config;
 pub mod models;
-pub mod service;
+
+pub use models::{
+    Context, ContextCountTask, ContextOnly, ContextRequest, ContextUpdateRequest, Task,
+    TaskDoneRequest, TaskRequest, TaskRequestFull,
+};

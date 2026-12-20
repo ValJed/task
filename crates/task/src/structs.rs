@@ -82,9 +82,6 @@ impl Context {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct UserConfig {
-    pub ssh_ip: String,
-    pub ssh_username: String,
-    pub ssh_file_path: String,
     pub local_file_path: String,
     pub api_url: String,
     pub api_key: String,
@@ -92,9 +89,6 @@ pub struct UserConfig {
 
 #[derive(Debug)]
 pub struct Config {
-    pub ssh_ip: String,
-    pub ssh_username: String,
-    pub ssh_file_path: String,
     pub local_file_path: String,
     pub max_line_lengh: usize,
     pub api_url: String,
@@ -106,9 +100,6 @@ impl Config {
     pub fn new(config: UserConfig) -> Self {
         let [file_path, folder_path] = get_file_paths(&config);
         Self {
-            ssh_ip: config.ssh_ip,
-            ssh_username: config.ssh_username,
-            ssh_file_path: config.ssh_file_path,
             local_file_path: file_path,
             max_line_lengh: get_terminal_width(),
             api_url: config.api_url,
@@ -121,9 +112,6 @@ impl Config {
 impl ::std::default::Default for UserConfig {
     fn default() -> Self {
         Self {
-            ssh_ip: "".into(),
-            ssh_username: "".into(),
-            ssh_file_path: "".into(),
             local_file_path: "".into(),
             api_url: "".into(),
             api_key: "".into(),
@@ -157,15 +145,11 @@ pub fn normalize_path(path: &String, starts_with_backslash: bool) -> String {
 }
 
 pub fn get_file_paths(config: &UserConfig) -> [String; 2] {
-    let folder_path = if config.ssh_ip.is_empty() {
-        if config.local_file_path.is_empty() {
-            let user = env::var("USER").expect("No user set on this machine");
-            format!("/home/{user}/.local/share/tasks")
-        } else {
-            normalize_path(&config.local_file_path, true)
-        }
+    let folder_path = if config.local_file_path.is_empty() {
+        let user = env::var("USER").expect("No user set on this machine");
+        format!("/home/{user}/.local/share/tasks")
     } else {
-        normalize_path(&config.ssh_file_path, false)
+        normalize_path(&config.local_file_path, true)
     };
 
     let file_path = format!("{folder_path}/tasks.json");

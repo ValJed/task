@@ -10,8 +10,7 @@ use std::path::Path;
 
 use crate::structs::{Config, Context, Service, Task};
 use crate::utils::{
-    get_or_create_data_file, get_or_create_data_file_ssh, get_remote_path, get_sftp, parse_args,
-    parse_ids, print_tasks,
+    get_or_create_data_file, parse_args, parse_ids, print_tasks,
 };
 
 #[derive(Debug)]
@@ -277,11 +276,7 @@ impl Service for FileService {
 }
 
 fn get_file_data(config: &Config) -> Result<(Vec<Context>, usize), String> {
-    let data_res = if config.ssh_ip.is_empty() {
-        get_or_create_data_file(&config.local_file_path, &config.folder_path, true)
-    } else {
-        get_or_create_data_file_ssh(&config, true)
-    };
+    let data_res = get_or_create_data_file(&config.local_file_path, &config.folder_path, true);
 
     if data_res.is_err() {
         return Err(data_res.unwrap_err());
@@ -312,30 +307,8 @@ fn get_file_data(config: &Config) -> Result<(Vec<Context>, usize), String> {
 fn write_to_file(data: Vec<Context>, config: &Config) {
     let json = serde_json::to_string(&data).expect("Error when stringifying data");
 
-    if config.ssh_ip.is_empty() {
-        let mut file = File::create(&config.local_file_path).expect("Error when creating file");
-
-        file.write(json.as_bytes())
-            .expect("Error when writing to file");
-
-        return;
-    }
-
-    let sftp_res = get_sftp(&config);
-    if sftp_res.is_err() {
-        return;
-    }
-
-    let sftp = sftp_res.unwrap();
-    let path_str = get_remote_path(&config);
-    let path = Path::new(&path_str);
-
-    let mut file = sftp
-        .create(path)
-        .expect("Impossible to write on remote file");
+    let mut file = File::create(&config.local_file_path).expect("Error when creating file");
 
     file.write(json.as_bytes())
         .expect("Error when writing to file");
-
-    file.close().unwrap();
 }

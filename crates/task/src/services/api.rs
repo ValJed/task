@@ -2,7 +2,7 @@ use crate::structs::{
     Config, Context, ContextCountTask, ContextOnly, ContextRequest, ContextUpdateRequest, Service,
     Task, TaskDoneRequest, TaskRequest, TaskRequestFull,
 };
-use crate::utils::{get_or_create_data_file, get_or_create_data_file_ssh, print_tasks};
+use crate::utils::{get_or_create_data_file, print_tasks};
 #[allow(dead_code, unused_variables)]
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
@@ -263,13 +263,7 @@ fn get_client(config: &Config) -> Result<Client, ReqwestErr> {
 }
 
 fn get_file_data(config: &Config) -> Result<Vec<Context>, String> {
-    let data_res = if config.ssh_ip.is_empty() {
-        get_or_create_data_file(&config.local_file_path, &config.folder_path, false)
-    } else {
-        get_or_create_data_file_ssh(&config, false)
-    };
-
-    data_res
+    get_or_create_data_file(&config.local_file_path, &config.folder_path, false)
 }
 
 fn mutate_tasks_ids(contexts: Vec<Context>) -> Vec<Context> {
